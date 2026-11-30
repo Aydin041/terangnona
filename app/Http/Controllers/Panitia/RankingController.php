@@ -14,11 +14,13 @@ class RankingController extends Controller
         $ranking = $rankingService->rankingPerKelompok();
         $idLolos5Besar = $rankingService->idPengajuanLolos5Besar();
 
+        $rankingPresentasi = $rankingService->rankingPresentasiPerKelompok();
+
         $rankingAkhir = $rankingService->rankingAkhirPerKelompok();
         $id3Besar = $rankingService->idPengajuan3Besar();
 
         return view('panitia.ranking.index', compact(
-            'ranking', 'idLolos5Besar', 'rankingAkhir', 'id3Besar'
+            'ranking', 'idLolos5Besar', 'rankingPresentasi', 'rankingAkhir', 'id3Besar'
         ));
     }
 }

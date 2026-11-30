@@ -126,11 +126,77 @@
         </div>
     </section>
 
-    {{-- TAHAP 2: RANKING AKHIR (3 BESAR / JUARA) --}}
+    {{-- TAHAP 2: RANKING PRESENTASI --}}
+    <section class="mb-12">
+        <div class="flex items-center justify-between gap-4 mb-4 flex-wrap">
+            <div>
+                <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200/60 rounded-full px-3 py-1 mb-1">Tahap 2</span>
+                <h2 class="text-xl font-bold text-ink">Ranking Presentasi</h2>
+            </div>
+            <span class="text-xs text-slate-500 bg-white border border-slate-200/80 rounded-xl px-3 py-1.5 shadow-2xs">
+                Syarat: Minimal <strong class="text-ink font-semibold">{{ $minimalJuri }} Juri</strong> submit nilai presentasi
+            </span>
+        </div>
+
+        <div class="space-y-6">
+            @foreach ($kelompokLabel as $kunci => $label)
+                <div class="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-7 shadow-sm">
+                    <h3 class="text-base font-bold text-ink mb-4 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                        Kelompok: {{ $label }}
+                    </h3>
+
+                    @if (empty($rankingPresentasi[$kunci]))
+                        <div class="text-center py-8 text-slate-400 text-xs sm:text-sm italic">
+                            Belum ada nilai presentasi yang memenuhi syarat minimal kuorum penilaian juri.
+                        </div>
+                    @else
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="border-b border-slate-100 text-slate-400 text-xs uppercase tracking-wider">
+                                        <th class="py-3 px-3 font-bold w-14 text-center">Pos</th>
+                                        <th class="py-3 px-3 font-bold">Inovasi</th>
+                                        <th class="py-3 px-3 font-bold text-right">Skor Presentasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @foreach ($rankingPresentasi[$kunci] as $i => $item)
+                                        <tr class="hover:bg-slate-50/70 transition-colors {{ $i < 3 ? 'font-medium' : '' }}">
+                                            <td class="py-3.5 px-3 text-center">
+                                                @if ($i === 0)
+                                                    <span class="w-7 h-7 rounded-full bg-amber-400 text-brand-navy font-black text-xs inline-flex items-center justify-center shadow-xs">1</span>
+                                                @elseif ($i === 1)
+                                                    <span class="w-7 h-7 rounded-full bg-slate-300 text-slate-800 font-black text-xs inline-flex items-center justify-center shadow-xs">2</span>
+                                                @elseif ($i === 2)
+                                                    <span class="w-7 h-7 rounded-full bg-amber-700 text-white font-black text-xs inline-flex items-center justify-center shadow-xs">3</span>
+                                                @else
+                                                    <span class="text-slate-400 text-xs font-bold">{{ $i + 1 }}</span>
+                                                @endif
+                                            </td>
+                                            <td class="py-3.5 px-3">
+                                                <div class="font-bold text-ink">{{ $item['pengajuan']->nama_inovasi }}</div>
+                                                <div class="text-xs text-slate-500">{{ $item['pengajuan']->akronim }}</div>
+                                            </td>
+                                            <td class="py-3.5 px-3 text-right font-black text-brand-navy text-sm sm:text-base">
+                                                {{ number_format($item['nilai_presentasi'], 2) }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- TAHAP 3: RANKING AKHIR (3 BESAR / JUARA) --}}
     <section>
         <div class="flex items-center justify-between gap-4 mb-4 flex-wrap">
             <div>
-                <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/60 rounded-full px-3 py-1 mb-1">Tahap 2 &amp; Final</span>
+                <span class="inline-block text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/60 rounded-full px-3 py-1 mb-1">Tahap 3 &amp; Final</span>
                 <h2 class="text-xl font-bold text-ink">Ranking Akhir &amp; Pemenang Juara (Bobot Proposal 75% + Presentasi 25%)</h2>
             </div>
             <span class="text-xs text-slate-500 bg-white border border-slate-200/80 rounded-xl px-3 py-1.5 shadow-2xs">

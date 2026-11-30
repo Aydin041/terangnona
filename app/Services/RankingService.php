@@ -181,6 +181,37 @@ class RankingService
         return array_map(fn ($item) => $item['pengajuan']->id, $gabungan);
     }
 
+    public function rankingPresentasiPerKelompok(): array
+    {
+        $idLolos5Besar = $this->idPengajuanLolos5Besar();
+        $pengajuanLolos = Pengajuan::with('peserta')->whereIn('id', $idLolos5Besar)->get();
+
+        $hasil = [
+            'eksisting' => [],
+            'pengembangan_rancangan' => [],
+        ];
+
+        foreach ($pengajuanLolos as $pengajuan) {
+            $nilaiPresentasi = $this->hitungNilaiPresentasi($pengajuan);
+            if ($nilaiPresentasi === null) {
+                continue;
+            }
+
+            $kelompok = $pengajuan->kelompok_penilaian;
+            $hasil[$kelompok][] = [
+                'pengajuan' => $pengajuan,
+                'nilai_presentasi' => $nilaiPresentasi,
+            ];
+        }
+
+        foreach ($hasil as $kelompok => $daftar) {
+            usort($daftar, fn ($a, $b) => $b['nilai_presentasi'] <=> $a['nilai_presentasi']);
+            $hasil[$kelompok] = $daftar;
+        }
+
+        return $hasil;
+    }
+
     public function rankingAkhirPerKelompok(): array
     {
         $idLolos5Besar = $this->idPengajuanLolos5Besar();

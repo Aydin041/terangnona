@@ -75,8 +75,36 @@
         </div>
     </section>
 
+    <section class="mb-10">
+        <h2 class="text-lg font-bold">Tahap 2 — Ranking Presentasi</h2>
+        <p class="text-sm text-slate-500 mb-4">Minimal {{ $minimalJuri }} Juri sudah submit penilaian presentasi (untuk pengajuan yang lolos 5 besar).</p>
+
+        <div class="space-y-4">
+            @foreach ($kelompokLabel as $kunci => $label)
+                <div class="bg-white border border-line rounded-2xl p-6">
+                    <h3 class="font-semibold mb-3">Kelompok: {{ $label }}</h3>
+                    @if (empty($rankingPresentasi[$kunci]))
+                        <p class="text-sm text-slate-400 italic">Belum ada nilai presentasi final.</p>
+                    @else
+                        <ol class="divide-y divide-line">
+                            @foreach ($rankingPresentasi[$kunci] as $i => $item)
+                                <li class="py-3 flex items-start justify-between gap-3 flex-wrap">
+                                    <p class="text-sm">
+                                        <span class="text-slate-400 mr-2">{{ $i + 1 }}.</span>
+                                        <span class="font-semibold">{{ $item['pengajuan']->nama_inovasi }} ({{ $item['pengajuan']->akronim }})</span>
+                                        <span class="text-slate-500">— Nilai Presentasi: {{ $item['nilai_presentasi'] }}</span>
+                                    </p>
+                                </li>
+                            @endforeach
+                        </ol>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </section>
+
     <section>
-        <h2 class="text-lg font-bold">Tahap 2 — Ranking Akhir (Proposal 75% + Presentasi 25%) — 3 Besar</h2>
+        <h2 class="text-lg font-bold">Tahap 3 — Ranking Akhir (Proposal 75% + Presentasi 25%) — 3 Besar</h2>
         <p class="text-sm text-slate-500 mb-4">Minimal {{ $minimalJuri }} Juri sudah submit penilaian presentasi (untuk pengajuan yang lolos 5 besar).</p>
 
         <div class="space-y-4">
