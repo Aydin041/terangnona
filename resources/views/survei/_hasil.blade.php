@@ -48,12 +48,12 @@
 
     <div class="space-y-3">
         @foreach ($ringkasan['distribusi'] as $nilai => $banyak)
-            <div class="flex items-center gap-3 text-xs sm:text-sm">
-                <span class="font-bold text-slate-700 w-8">Bintang {{ $nilai }}</span>
+            <div class="flex items-center gap-4 text-xs sm:text-sm">
+                <span class="font-bold text-slate-700 w-20 shrink-0 whitespace-nowrap">Bintang {{ $nilai }}</span>
                 <div class="flex-1 bg-slate-100 h-3 rounded-full overflow-hidden">
                     <div class="bg-gradient-to-r from-brand-amber to-amber-500 h-full rounded-full transition-all duration-300" style="width: {{ $persen($banyak) }}%"></div>
                 </div>
-                <span class="w-16 text-right font-bold text-slate-700">{{ $banyak }} ({{ $persen($banyak) }}%)</span>
+                <span class="w-20 text-right font-bold text-slate-700 shrink-0 whitespace-nowrap">{{ $banyak }} ({{ $persen($banyak) }}%)</span>
             </div>
         @endforeach
     </div>
@@ -74,7 +74,7 @@
                 <div class="flex-1 bg-slate-100 h-3 rounded-full overflow-hidden w-full sm:w-auto">
                     <div class="bg-gradient-to-r from-brand-blue to-brand-blue-light h-full rounded-full transition-all duration-300" style="width: {{ $persen($banyak) }}%"></div>
                 </div>
-                <span class="w-16 text-right font-bold text-slate-700 shrink-0">{{ $banyak }} respon</span>
+                <span class="w-24 text-right font-bold text-slate-700 shrink-0 whitespace-nowrap">{{ $banyak }} respon</span>
             </div>
         @endforeach
     </div>
