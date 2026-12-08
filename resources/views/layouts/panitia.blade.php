@@ -14,4 +14,5 @@
     <a href="{{ route('panitia.pengajuan.index') }}" class="py-1.5 border-b-2 transition-all {{ $aktif('panitia.dashboard', 'panitia.pengajuan.*') }}">Verifikasi Pengajuan</a>
     <a href="{{ route('panitia.ranking.index') }}" class="py-1.5 border-b-2 transition-all {{ $aktif('panitia.ranking.*') }}">Ranking</a>
     <a href="{{ route('panitia.laporan.index') }}" class="py-1.5 border-b-2 transition-all {{ $aktif('panitia.laporan.*') }}">Laporan Nilai</a>
+    <a href="{{ route('panitia.log-juri.index') }}" class="py-1.5 border-b-2 transition-all {{ $aktif('panitia.log-juri.*') }}">Log Juri</a>
 @endsection

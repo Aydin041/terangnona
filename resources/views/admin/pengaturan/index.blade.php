@@ -68,35 +68,6 @@
                 </div>
             </div>
 
-            {{-- Jadwal Survei --}}
-            <div class="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-7 shadow-sm">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="w-2.5 h-2.5 rounded-full bg-brand-amber"></span>
-                    <h2 class="font-bold text-ink text-base">Periode Survei Kepuasan</h2>
-                </div>
-                <p class="text-xs sm:text-sm text-slate-500 mb-4 leading-relaxed">
-                    Rentang waktu formulir survei evaluasi dapat diisi oleh inovator peserta di dashboard.
-                </p>
-
-                <div class="grid sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="survei_dibuka_pada" class="block text-xs sm:text-sm font-bold text-ink mb-1.5">Survei Dibuka</label>
-                        <input type="datetime-local" id="survei_dibuka_pada" name="survei_dibuka_pada"
-                            value="{{ old('survei_dibuka_pada', optional($pengaturan->survei_dibuka_pada)->format('Y-m-d\TH:i')) }}"
-                            class="{{ $kelasInput }}">
-                    </div>
-
-                    <div>
-                        <label for="survei_ditutup_pada" class="block text-xs sm:text-sm font-bold text-ink mb-1.5">Survei Ditutup</label>
-                        <input type="datetime-local" id="survei_ditutup_pada" name="survei_ditutup_pada"
-                            value="{{ old('survei_ditutup_pada', optional($pengaturan->survei_ditutup_pada)->format('Y-m-d\TH:i')) }}"
-                            class="{{ $kelasInput }}">
-                    </div>
-                </div>
-
-                <p class="text-2xs sm:text-xs text-slate-400 mt-3">{{ $petunjukSurvei }}</p>
-            </div>
-
             <button type="submit" class="w-full bg-gradient-to-r from-brand-amber to-amber-500 hover:from-amber-400 hover:to-amber-500 text-brand-navy font-bold rounded-xl py-3.5 text-sm transition-all duration-200 shadow-md shadow-amber-500/15 active:scale-95">
                 Simpan Perubahan Pengaturan
             </button>

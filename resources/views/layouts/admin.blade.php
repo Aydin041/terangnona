@@ -45,6 +45,10 @@
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
                     <span>Klasemen Ranking</span>
                 </a>
+                <a href="{{ route('admin.log-juri.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all {{ $itemAktif('admin.log-juri.*') }}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Log Aktivitas Juri</span>
+                </a>
                 <a href="{{ route('admin.survei.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all {{ $itemAktif('admin.survei.*') }}">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/></svg>
                     <span>Hasil Survei</span>

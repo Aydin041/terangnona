@@ -15,4 +15,5 @@
     <a href="{{ route('pimpinan.pengajuan.index') }}" class="py-1.5 border-b-2 transition-all {{ $aktif('pimpinan.pengajuan.*') }}">Daftar Pengajuan</a>
     <a href="{{ route('pimpinan.ranking.index') }}" class="py-1.5 border-b-2 transition-all {{ $aktif('pimpinan.ranking.*') }}">Ranking</a>
     <a href="{{ route('pimpinan.survei.index') }}" class="py-1.5 border-b-2 transition-all {{ $aktif('pimpinan.survei.*') }}">Hasil Survei</a>
+    <a href="{{ route('pimpinan.log-juri.index') }}" class="py-1.5 border-b-2 transition-all {{ $aktif('pimpinan.log-juri.*') }}">Log Juri</a>
 @endsection

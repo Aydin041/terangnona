@@ -12,5 +12,4 @@
             : 'text-slate-300 border-transparent hover:text-white';
     @endphp
     <a href="{{ route('peserta.dashboard') }}" class="py-1 border-b-2 transition-colors {{ $aktif('peserta.dashboard', 'peserta.pengajuan.*') }}">Dashboard Saya</a>
-    <a href="{{ route('peserta.survei.form') }}" class="py-1 border-b-2 transition-colors {{ $aktif('peserta.survei.*') }}">Survei</a>
 @endsection

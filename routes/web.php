@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Peserta\AuthController as PesertaAuthController;
+use App\Http\Controllers\LogJuriController;
 use App\Http\Controllers\PublikController;
 use App\Http\Controllers\Peserta\PengajuanController as PesertaPengajuanController;
 use App\Http\Controllers\Peserta\SurveiController as PesertaSurveiController;
@@ -91,6 +92,8 @@ Route::prefix('peserta')->name('peserta.')->group(function () {
         Route::post('/pengajuan/step4/{pengajuan}', [PesertaPengajuanController::class, 'step4Store'])->name('pengajuan.step4.submit');
         Route::get('/pengajuan/step5/{pengajuan}', [PesertaPengajuanController::class, 'step5Form'])->name('pengajuan.step5');
         Route::post('/pengajuan/step5/{pengajuan}', [PesertaPengajuanController::class, 'step5Store'])->name('pengajuan.step5.submit');
+        Route::get('/pengajuan/step6/{pengajuan}', [PesertaPengajuanController::class, 'step6Form'])->name('pengajuan.step6');
+        Route::post('/pengajuan/step6/{pengajuan}', [PesertaPengajuanController::class, 'step6Store'])->name('pengajuan.step6.store');
     });
 });
 
@@ -111,6 +114,7 @@ Route::prefix('panitia')->name('panitia.')->group(function () {
         Route::get('/export/nilai-presentasi', [PanitiaPengajuanController::class, 'exportNilaiPresentasi'])->name('export.nilai.presentasi');
         Route::get('/laporan-nilai', [PanitiaLaporanController::class, 'index'])->name('laporan.index');
         Route::get('/ranking', [PanitiaRankingController::class, 'index'])->name('ranking.index');
+        Route::get('/log-juri', [LogJuriController::class, 'index'])->name('log-juri.index');
     });
 });
 
@@ -209,6 +213,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/laporan-nilai', [AdminLaporanController::class, 'index'])->name('laporan.index');
         Route::get('/ranking', [AdminRankingController::class, 'index'])->name('ranking.index');
+        Route::get('/log-juri', [LogJuriController::class, 'index'])->name('log-juri.index');
         Route::get('/export/nilai-proposal', [PanitiaPengajuanController::class, 'exportNilaiProposal'])->name('export.nilai.proposal');
         Route::get('/export/nilai-presentasi', [PanitiaPengajuanController::class, 'exportNilaiPresentasi'])->name('export.nilai.presentasi');
     });
@@ -225,6 +230,7 @@ Route::prefix('pimpinan')->name('pimpinan.')->group(function () {
         Route::get('/pengajuan', [PimpinanPengajuanController::class, 'index'])->name('pengajuan.index');
         Route::get('/pengajuan/{pengajuan}', [PimpinanPengajuanController::class, 'detail'])->name('pengajuan.detail');
         Route::get('/ranking', [PimpinanRankingController::class, 'index'])->name('ranking.index');
+        Route::get('/log-juri', [LogJuriController::class, 'index'])->name('log-juri.index');
         Route::get('/hasil-survei', [PimpinanSurveiController::class, 'index'])->name('survei.index');
     });
 });

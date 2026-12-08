@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Juri;
 use App\Http\Controllers\Controller;
 use App\Models\IsianProposal;
 use App\Models\KomponenPenilaian;
+use App\Models\LogAktivitasJuri;
 use App\Models\NilaiAspekPresentasi;
 use App\Models\NilaiKomponenProposal;
 use App\Models\Pengajuan;
@@ -336,6 +337,8 @@ class PenilaianController extends Controller
 
         $submission->update(['status' => 'draft']);
 
+        LogAktivitasJuri::catat($juri->id, $pengajuan->id, 'Menyimpan draft nilai proposal', 'proposal');
+
         return back()->with('sukses', 'Draft berhasil disimpan.');
     }
 
@@ -383,6 +386,8 @@ class PenilaianController extends Controller
             'status' => 'submitted',
             'submitted_at' => now(),
         ]);
+
+        LogAktivitasJuri::catat($juri->id, $pengajuan->id, 'Submit nilai final proposal', 'proposal');
 
         return redirect()->route('juri.penilaian.daftar.proposal')->with('sukses', 'Penilaian proposal berhasil disubmit dan terkunci.');
     }
@@ -497,6 +502,8 @@ class PenilaianController extends Controller
 
         $submission->update(['status' => 'draft']);
 
+        LogAktivitasJuri::catat($juri->id, $pengajuan->id, 'Menyimpan draft nilai presentasi', 'presentasi');
+
         return back()->with('sukses', 'Draft berhasil disimpan.');
     }
 
@@ -542,6 +549,8 @@ class PenilaianController extends Controller
             'status' => 'submitted',
             'submitted_at' => now(),
         ]);
+
+        LogAktivitasJuri::catat($juri->id, $pengajuan->id, 'Submit nilai final presentasi', 'presentasi');
 
         return redirect()->route('juri.penilaian.daftar.presentasi')->with('sukses', 'Penilaian presentasi berhasil disubmit dan terkunci.');
     }

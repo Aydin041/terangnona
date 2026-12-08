@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Juri;
 use App\Http\Controllers\Controller;
 use App\Mail\PermintaanBukaKunciMasuk;
 use App\Models\Admin;
+use App\Models\LogAktivitasJuri;
 use App\Models\NilaiAspekPresentasi;
 use App\Models\NilaiKomponenProposal;
 use App\Models\Pengajuan;
@@ -82,6 +83,8 @@ class KoreksiController extends Controller
             'admin_id' => null,
         ]);
 
+        LogAktivitasJuri::catat($juri->id, $pengajuan->id, 'Mengajukan koreksi nilai proposal', 'koreksi', $validated['alasan']);
+
         // Kirim email notifikasi ke seluruh Admin
         try {
             $permintaan->load('juri', 'pengajuan', 'komponen');
@@ -155,6 +158,8 @@ class KoreksiController extends Controller
             'status_persetujuan' => 'menunggu',
             'admin_id' => null,
         ]);
+
+        LogAktivitasJuri::catat($juri->id, $pengajuan->id, 'Mengajukan koreksi nilai presentasi', 'koreksi', $validated['alasan']);
 
         // Kirim email notifikasi ke seluruh Admin
         try {

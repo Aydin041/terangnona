@@ -10,10 +10,14 @@ use App\Models\KomponenPenilaian;
 use App\Models\IsianProposal;
 use App\Models\Panitia;
 use App\Models\Pengajuan;
+use App\Models\SurveiJawaban;
+use App\Models\SurveiPartisipasi;
+use App\Services\SurveiService;
 use App\Models\RiwayatStatus;
 use App\Models\UnitKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -576,6 +580,76 @@ class PengajuanController extends Controller
             Log::error('Gagal kirim email pengajuan baru: ' . $e->getMessage());
         }
 
+        $sudahIsiSurvei = SurveiPartisipasi::where('peserta_id', $peserta->id)->exists();
+        if (! $sudahIsiSurvei) {
+            return redirect()
+                ->route('peserta.pengajuan.step6', $pengajuan->uuid)
+                ->with('sukses', 'Pengajuan berhasil disubmit! Silakan lengkapi Survei Kepuasan di bawah ini sebagai langkah terakhir.');
+        }
+
         return redirect()->route('peserta.dashboard')->with('sukses', 'Pengajuan berhasil disubmit dan menunggu pemeriksaan Panitia.');
+    }
+
+    public function step6Form($pengajuanId)
+    {
+        $peserta = Auth::guard('peserta')->user();
+        $pengajuan = Pengajuan::where('id', $pengajuanId)
+            ->where('peserta_id', $peserta->id)
+            ->firstOrFail();
+
+        if (SurveiPartisipasi::where('peserta_id', $peserta->id)->exists()) {
+            return redirect()->route('peserta.dashboard')
+                ->with('sukses', 'Pengajuan dan survei kepuasan Anda sudah tersimpan.');
+        }
+
+        return view('peserta.pengajuan.step6', [
+            'pengajuan' => $pengajuan,
+            'aspekList' => SurveiService::ASPEK,
+        ]);
+    }
+
+    public function step6Store(Request $request, $pengajuanId)
+    {
+        $peserta = Auth::guard('peserta')->user();
+        $pengajuan = Pengajuan::where('id', $pengajuanId)
+            ->where('peserta_id', $peserta->id)
+            ->firstOrFail();
+
+        if (SurveiPartisipasi::where('peserta_id', $peserta->id)->exists()) {
+            return redirect()->route('peserta.dashboard');
+        }
+
+        $validated = $request->validate([
+            'nilai' => ['required', 'integer', 'between:1,5'],
+            'aspek' => ['required', 'array', 'min:1'],
+            'aspek.*' => ['string', \Illuminate\Validation\Rule::in(array_keys(SurveiService::ASPEK))],
+            'saran' => ['required', 'string', 'max:2000'],
+        ], [
+            'nilai.required' => 'Pilih penilaian 1 sampai 5.',
+            'nilai.between' => 'Penilaian harus antara 1 dan 5.',
+            'aspek.required' => 'Pilih sedikitnya satu aspek yang perlu ditingkatkan.',
+            'aspek.min' => 'Pilih sedikitnya satu aspek yang perlu ditingkatkan.',
+            'aspek.*.in' => 'Ada aspek yang tidak dikenal.',
+            'saran.required' => 'Saran dan masukan wajib diisi.',
+            'saran.max' => 'Saran dan masukan terlalu panjang (maksimal :max karakter).',
+        ]);
+
+        $aspek = array_values(array_intersect(array_keys(SurveiService::ASPEK), $validated['aspek']));
+
+        try {
+            DB::transaction(function () use ($peserta, $validated, $aspek) {
+                SurveiPartisipasi::create(['peserta_id' => $peserta->id]);
+                SurveiJawaban::create([
+                    'nilai' => (int) $validated['nilai'],
+                    'aspek' => $aspek,
+                    'saran' => trim($validated['saran']),
+                ]);
+            });
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            return redirect()->route('peserta.dashboard');
+        }
+
+        return redirect()->route('peserta.dashboard')
+            ->with('sukses', 'Terima kasih! Pengajuan dan survei kepuasan Anda telah berhasil diselesaikan.');
     }
 }
