@@ -171,6 +171,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/akun/juri', [AdminAkunController::class, 'juriIndex'])->name('akun.juri.index');
         Route::get('/akun/juri/create', [AdminAkunController::class, 'juriCreateForm'])->name('akun.juri.create');
         Route::post('/akun/juri', [AdminAkunController::class, 'juriStore'])->name('akun.juri.store');
+        Route::post('/akun/juri/{juri}/nama', [AdminAkunController::class, 'juriUpdateNama'])->name('akun.juri.nama');
         Route::get('/akun/juri/{juri}/reset', [AdminAkunController::class, 'juriResetForm'])->name('akun.juri.reset.form');
         Route::post('/akun/juri/{juri}/reset', [AdminAkunController::class, 'juriReset'])->name('akun.juri.reset');
         Route::get('/akun/juri/{juri}/hapus', [AdminAkunController::class, 'juriHapusForm'])->name('akun.juri.hapus.form');

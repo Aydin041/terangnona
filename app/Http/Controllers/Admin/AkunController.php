@@ -117,6 +117,20 @@ class AkunController extends Controller
             ->with('sukses', "Akun Juri berhasil dibuat. Email: {$validated['email']} | Password: {$passwordAsli} (catat sekarang, tidak akan ditampilkan lagi)");
     }
 
+    public function juriUpdateNama(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+        ]);
+
+        $juri = Juri::findOrFail($id);
+        $juri->update(['nama' => $validated['nama']]);
+
+        return redirect()
+            ->route('admin.akun.juri.index')
+            ->with('sukses', "Nama juri berhasil diperbarui menjadi: {$validated['nama']}.");
+    }
+
     public function juriResetForm($id)
     {
         $juri = Juri::findOrFail($id);
