@@ -287,13 +287,21 @@ class PengajuanController extends Controller
         $sheet->getStyle('A1:G1')->getFont()->setBold(true);
         $sheet->getStyle('A1:G1')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)->getStartColor()->setRGB('DBEAFE');
 
+        $aspekBobot = [
+            'teknik_penyajian' => 20,
+            'substansi_materi' => 70,
+            'komitmen_pimpinan' => 10,
+        ];
+
         $baris = 2;
         foreach ($kelompokRows as $kelompok) {
-            $barisAwal = $baris;
             $pengajuan = $kelompok->first()->submission->pengajuan;
             $juri = $kelompok->first()->submission->juri;
+            $nilaiTertimbang = 0;
 
             foreach ($kelompok as $row) {
+                $bobot = $aspekBobot[$row->aspek] ?? 0;
+                $nilaiTertimbang += ($row->nilai ?? 0) * ($bobot / 100);
                 $sheet->fromArray([
                     $pengajuan->nama_inovasi,
                     $pengajuan->akronim,
@@ -306,10 +314,9 @@ class PengajuanController extends Controller
                 $baris++;
             }
 
-            $barisAkhir = $baris - 1;
-            $sheet->setCellValue("E{$baris}", 'Rata-rata');
+            $sheet->setCellValue("E{$baris}", 'Nilai Akhir Juri (Tertimbang)');
             $sheet->getStyle("E{$baris}")->getFont()->setBold(true);
-            $sheet->setCellValue("F{$baris}", "=AVERAGE(F{$barisAwal}:F{$barisAkhir})");
+            $sheet->setCellValue("F{$baris}", round($nilaiTertimbang, 2));
             $sheet->getStyle("F{$baris}")->getFont()->setBold(true);
             $baris++;
         }
