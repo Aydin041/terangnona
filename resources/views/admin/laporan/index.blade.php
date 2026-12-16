@@ -68,11 +68,15 @@
                                                 </div>
                                             @endforeach
                                             @php
-                                                $nilaiProposal = $submisi->nilaiKomponen->pluck('nilai')->filter(fn($v) => $v !== null);
-                                                $rataProposal = $nilaiProposal->isNotEmpty() ? number_format($nilaiProposal->avg(), 2) : '-';
+                                                $nilaiTertimbang = $submisi->nilaiKomponen->sum(fn($nk) => ($nk->nilai ?? 0) * (($nk->komponen->bobot ?? 0) / 100));
+                                                if ($item['pengajuan']->bentuk_inovasi === 'eksisting') {
+                                                    $bobotTidakBerlaku = (float) \App\Models\KomponenPenilaian::where('kolom_target', '!=', 'keduanya')->sum('bobot');
+                                                    $nilaiTertimbang += (100 * $bobotTidakBerlaku / 100);
+                                                }
+                                                $rataProposal = $submisi->nilaiKomponen->whereNotNull('nilai')->isNotEmpty() ? number_format($nilaiTertimbang, 2) : '-';
                                             @endphp
                                             <div class="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-200 font-bold text-ink">
-                                                <span>Rata-rata</span>
+                                                <span>Nilai Akhir Juri (Tertimbang)</span>
                                                 <span class="font-black text-brand-navy shrink-0">{{ $rataProposal }}</span>
                                             </div>
                                         </div>
@@ -110,11 +114,12 @@
                                                 </div>
                                             @endforeach
                                             @php
-                                                $nilaiPresentasi = $submisi->nilaiAspek->pluck('nilai')->filter(fn($v) => $v !== null);
-                                                $rataPresentasi = $nilaiPresentasi->isNotEmpty() ? number_format($nilaiPresentasi->avg(), 2) : '-';
+                                                $aspekBobot = ['teknik_penyajian' => 20, 'substansi_materi' => 70, 'komitmen_pimpinan' => 10];
+                                                $nilaiPresTertimbang = $submisi->nilaiAspek->sum(fn($na) => ($na->nilai ?? 0) * (($aspekBobot[$na->aspek] ?? 0) / 100));
+                                                $rataPresentasi = $submisi->nilaiAspek->whereNotNull('nilai')->isNotEmpty() ? number_format($nilaiPresTertimbang, 2) : '-';
                                             @endphp
                                             <div class="flex items-center justify-between pt-2.5 mt-2 border-t border-slate-200 font-bold text-ink">
-                                                <span>Rata-rata</span>
+                                                <span>Nilai Akhir Juri (Tertimbang)</span>
                                                 <span class="font-black text-brand-navy shrink-0">{{ $rataPresentasi }}</span>
                                             </div>
                                         </div>
@@ -130,25 +135,22 @@
                     {{-- Tab 3: Rekap Gabungan (Proposal & Presentasi) --}}
                     <div class="laporan-pane tab-gabungan hidden">
                         @php
-                            $allProp = $item['proposal']->flatMap(fn($s) => $s->nilaiKomponen->pluck('nilai'))->filter(fn($v) => $v !== null);
-                            $allPres = $item['presentasi']->flatMap(fn($s) => $s->nilaiAspek->pluck('nilai'))->filter(fn($v) => $v !== null);
-                            $avgProp = $allProp->isNotEmpty() ? $allProp->avg() : null;
-                            $avgPres = $allPres->isNotEmpty() ? $allPres->avg() : null;
-                            $avgGabungan = ($avgProp !== null && $avgPres !== null)
-                                ? ($avgProp + $avgPres) / 2
-                                : ($avgProp ?? $avgPres);
+                            $rankingSvc = app(\App\Services\RankingService::class);
+                            $avgProp = $rankingSvc->hitungNilaiProposal($item['pengajuan']);
+                            $avgPres = $rankingSvc->hitungNilaiPresentasi($item['pengajuan']);
+                            $avgGabungan = $rankingSvc->hitungNilaiAkhir($item['pengajuan']);
                         @endphp
                         <div class="grid sm:grid-cols-3 gap-4">
                             <div class="bg-slate-50/80 border border-slate-200/70 rounded-2xl p-4">
-                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Rata-rata Proposal</div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Nilai Akhir Proposal</div>
                                 <div class="text-2xl font-black text-brand-navy">{{ $avgProp !== null ? number_format($avgProp, 2) : '-' }}</div>
                             </div>
                             <div class="bg-slate-50/80 border border-slate-200/70 rounded-2xl p-4">
-                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Rata-rata Presentasi</div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Nilai Akhir Presentasi</div>
                                 <div class="text-2xl font-black text-brand-blue">{{ $avgPres !== null ? number_format($avgPres, 2) : '-' }}</div>
                             </div>
                             <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
-                                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Rata-rata Gabungan</div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Nilai Akhir Gabungan</div>
                                 <div class="text-2xl font-black text-emerald-800">{{ $avgGabungan !== null ? number_format($avgGabungan, 2) : '-' }}</div>
                             </div>
                         </div>
