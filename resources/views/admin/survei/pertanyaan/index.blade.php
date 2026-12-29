@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-bold text-ink tracking-tight">Kelola Pertanyaan Survei</h1>
             <p class="text-sm text-slate-500 mt-1">Atur pertanyaan, tipe jawaban, urutan, status wajib, serta aktif/nonaktif.</p>
         </div>
-        <a href="{{ route('admin.survei.pertanyaan.create') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-navy text-white text-sm font-semibold hover:bg-brand-navy/90 transition-colors shadow-sm">
+        <a href="{{ route('admin.survei.pertanyaan.create') }}" style="align-self: center; padding: 8px 14px;" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-navy text-white text-sm font-semibold hover:bg-brand-navy/90 transition-colors shadow-sm shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             <span>Tambah Pertanyaan</span>
         </a>
