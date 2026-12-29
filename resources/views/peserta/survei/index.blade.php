@@ -80,6 +80,52 @@
             <form method="POST" action="{{ route('peserta.survei.kirim') }}" class="space-y-6">
                 @csrf
 
+                @if (isset($daftarPertanyaan) && $daftarPertanyaan->isNotEmpty())
+                    @foreach ($daftarPertanyaan as $idx => $p)
+                        <div class="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
+                            <h2 class="font-bold text-ink text-sm sm:text-base mb-1">
+                                {{ $idx + 1 }}. {{ $p->pertanyaan }}
+                                @if ($p->wajib)
+                                    <span class="text-rose-500">*</span>
+                                @endif
+                            </h2>
+
+                            @if ($p->tipe === 'skala')
+                                <p class="text-xs text-slate-400 mb-5">Pilih skor dari 1 (Sangat Kurang) hingga 5 (Sangat Baik)</p>
+                                <div class="flex items-center gap-3 flex-wrap">
+                                    @for ($i = 1; $i <= 5; $i++)
+                                        <label class="flex-1 min-w-[50px] cursor-pointer">
+                                            <input type="radio" name="jawaban[{{ $p->id }}]" value="{{ $i }}" {{ $p->wajib ? 'required' : '' }} class="sr-only peer"
+                                                {{ old('jawaban.' . $p->id) == $i ? 'checked' : '' }}>
+                                            <div class="text-center py-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-ink font-black text-lg transition-all peer-checked:bg-brand-navy peer-checked:text-brand-amber peer-checked:border-brand-navy peer-checked:shadow-md peer-checked:scale-105">
+                                                {{ $i }}
+                                            </div>
+                                        </label>
+                                    @endfor
+                                </div>
+                                <div class="flex justify-between text-2xs text-slate-400 font-semibold uppercase tracking-wider mt-2 px-1">
+                                    <span>Kurang Baik (1)</span>
+                                    <span>Sangat Baik (5)</span>
+                                </div>
+                            @elseif ($p->tipe === 'pilihan_ganda')
+                                <div class="space-y-2.5 mt-4">
+                                    @foreach ($p->opsi ?? [] as $opsi)
+                                        <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+                                            <input type="radio" name="jawaban[{{ $p->id }}]" value="{{ $opsi }}" {{ $p->wajib ? 'required' : '' }}
+                                                {{ old('jawaban.' . $p->id) === $opsi ? 'checked' : '' }}
+                                                class="w-4 h-4 text-brand-navy border-slate-300 focus:ring-brand-amber">
+                                            <span class="text-sm font-medium text-ink">{{ $opsi }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @else
+                                <textarea name="jawaban[{{ $p->id }}]" rows="4" {{ $p->wajib ? 'required' : '' }}
+                                    placeholder="Tuliskan jawaban Anda di sini..."
+                                    class="mt-3 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-ink placeholder-slate-400 bg-white transition-all focus:outline-none focus:ring-2 focus:ring-brand-amber/30 focus:border-brand-amber shadow-2xs">{{ old('jawaban.' . $p->id) }}</textarea>
+                            @endif
+                        </div>
+                    @endforeach
+                @else
                 {{-- Pertanyaan 1 --}}
                 <div class="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
                     <h2 class="font-bold text-ink text-sm sm:text-base mb-1">
@@ -143,6 +189,7 @@
                     <textarea name="saran" rows="4" placeholder="Tuliskan pengalaman, kendala, atau saran pengembangan Anda..."
                         class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-ink placeholder-slate-400 bg-white transition-all focus:outline-none focus:ring-2 focus:ring-brand-amber/30 focus:border-brand-amber shadow-2xs">{{ old('saran') }}</textarea>
                 </div>
+                @endif
 
                 <div class="flex justify-end pt-2">
                     <button type="submit" class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-amber to-amber-500 hover:from-amber-400 hover:to-amber-500 text-brand-navy font-bold rounded-xl px-8 py-4 text-sm transition-all duration-200 shadow-md shadow-amber-500/15 active:scale-95">

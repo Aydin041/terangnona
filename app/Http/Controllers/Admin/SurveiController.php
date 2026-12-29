@@ -14,6 +14,7 @@ class SurveiController extends Controller
 
         return view('admin.survei.index', [
             'ringkasan' => $ringkasan,
+            'dinamis' => SurveiService::ringkasanDinamis(),
             'jumlahLayak' => SurveiService::pesertaLayak()->count(),
             'belumMigrasi' => $ringkasan['belumMigrasi'] ?? false,
         ]);

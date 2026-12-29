@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Pengaturan;
 use App\Models\SurveiJawaban;
 use App\Models\SurveiPartisipasi;
+use App\Models\SurveiPertanyaan;
+use App\Models\SurveiRespon;
 use App\Services\SurveiService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -27,6 +29,9 @@ class SurveiController extends Controller
             'dibuka' => $pengaturan->survei_dibuka_pada,
             'ditutup' => $pengaturan->survei_ditutup_pada,
             'aspekList' => SurveiService::ASPEK,
+            'daftarPertanyaan' => \Illuminate\Support\Facades\Schema::hasTable('survei_pertanyaan')
+                ? SurveiPertanyaan::aktif()->orderBy('urutan')->orderBy('id')->get()
+                : collect(),
         ]);
     }
 
@@ -37,6 +42,52 @@ class SurveiController extends Controller
         // Semua syarat diperiksa ulang di sini, tidak hanya di tampilan.
         if (! $peserta->layakSurvei() || Pengaturan::statusSurvei() !== 'dibuka') {
             return redirect()->route('peserta.survei.form');
+        }
+
+        $daftarPertanyaan = \Illuminate\Support\Facades\Schema::hasTable('survei_pertanyaan')
+            ? SurveiPertanyaan::aktif()->orderBy('urutan')->orderBy('id')->get()
+            : collect();
+
+        if ($daftarPertanyaan->isNotEmpty()) {
+            $rules = [];
+            foreach ($daftarPertanyaan as $p) {
+                $key = 'jawaban.' . $p->id;
+                $wajibRule = $p->wajib ? 'required' : 'nullable';
+                if ($p->tipe === 'skala') {
+                    $rules[$key] = [$wajibRule, 'integer', 'between:1,5'];
+                } elseif ($p->tipe === 'pilihan_ganda') {
+                    $rules[$key] = [$wajibRule, 'string', Rule::in($p->opsi ?? [])];
+                } else {
+                    $rules[$key] = [$wajibRule, 'string', 'max:2000'];
+                }
+            }
+
+            $validated = $request->validate($rules, [
+                'jawaban.*.required' => 'Pertanyaan bertanda wajib harus diisi.',
+            ]);
+
+            try {
+                DB::transaction(function () use ($peserta, $daftarPertanyaan, $validated) {
+                    SurveiPartisipasi::create(['peserta_id' => $peserta->id]);
+
+                    foreach ($daftarPertanyaan as $p) {
+                        $val = $validated['jawaban'][$p->id] ?? null;
+                        if ($val === null || $val === '') {
+                            continue;
+                        }
+                        SurveiRespon::create([
+                            'pertanyaan_id' => $p->id,
+                            'nilai_skala' => $p->tipe === 'skala' ? (int) $val : null,
+                            'pilihan' => $p->tipe === 'pilihan_ganda' ? (string) $val : null,
+                            'jawaban_teks' => $p->tipe === 'teks' ? trim((string) $val) : null,
+                        ]);
+                    }
+                });
+            } catch (UniqueConstraintViolationException $e) {
+                return redirect()->route('peserta.survei.form');
+            }
+
+            return redirect()->route('peserta.survei.form')->with('sukses', 'Terima kasih, survei Anda sudah terkirim.');
         }
 
         $validated = $request->validate([

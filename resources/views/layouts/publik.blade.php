@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('judul', 'TERANG NONA ' . $tahunKompetisi . ' - Kompetisi Inovasi Disnakertrans Provinsi Jawa Tengah')</title>
+    <title>@yield('judul', 'TERANG NONA ' . ($tahunKompetisi ?? date('Y')) . ' - Kompetisi Inovasi Disnakertrans Provinsi Jawa Tengah')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ file_exists(public_path('css/app.css')) ? filemtime(public_path('css/app.css')) : time() }}">
     @stack('gaya')
 </head>
@@ -31,6 +31,8 @@
                 <nav class="hidden md:flex items-center gap-6 text-sm">
                     <a href="{{ route('tentang') }}" class="py-1.5 border-b-2 transition-all duration-200 {{ $aktif('tentang') }}">Tentang</a>
                     <a href="{{ route('jadwal') }}" class="py-1.5 border-b-2 transition-all duration-200 {{ $aktif('jadwal') }}">Jadwal</a>
+                    <a href="{{ route('berita.index') }}" class="py-1.5 border-b-2 transition-all duration-200 {{ $aktif('berita.*') }}">Berita</a>
+                    <a href="{{ route('galeri.index') }}" class="py-1.5 border-b-2 transition-all duration-200 {{ $aktif('galeri.*') }}">Galeri</a>
                     <a href="{{ route('unduhan') }}" class="py-1.5 border-b-2 transition-all duration-200 {{ $aktif('unduhan') }}">Download</a>
                 </nav>
             </div>
@@ -78,6 +80,8 @@
             <a href="{{ route('landing') }}" class="block px-3 py-2.5 rounded-xl text-base transition-colors {{ request()->routeIs('landing') ? 'bg-white/10 text-brand-amber font-semibold' : 'text-slate-200 hover:bg-white/5 hover:text-white' }}">Beranda</a>
             <a href="{{ route('tentang') }}" class="block px-3 py-2.5 rounded-xl text-base transition-colors {{ $aktifMobile('tentang') }}">Tentang</a>
             <a href="{{ route('jadwal') }}" class="block px-3 py-2.5 rounded-xl text-base transition-colors {{ $aktifMobile('jadwal') }}">Jadwal</a>
+            <a href="{{ route('berita.index') }}" class="block px-3 py-2.5 rounded-xl text-base transition-colors {{ $aktifMobile('berita.*') }}">Berita</a>
+            <a href="{{ route('galeri.index') }}" class="block px-3 py-2.5 rounded-xl text-base transition-colors {{ $aktifMobile('galeri.*') }}">Galeri</a>
             <a href="{{ route('unduhan') }}" class="block px-3 py-2.5 rounded-xl text-base transition-colors {{ $aktifMobile('unduhan') }}">Download</a>
         </div>
     </header>

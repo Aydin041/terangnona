@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Peserta;
 use App\Models\SurveiJawaban;
+use App\Models\SurveiPertanyaan;
+use App\Models\SurveiRespon;
 
 class SurveiService
 {
@@ -76,6 +78,79 @@ class SurveiService
             'distribusi' => $distribusi,
             'aspek' => $aspek,
             'saran' => $saran,
+        ];
+    }
+
+    /**
+     * Ringkasan hasil survei dinamis (per pertanyaan + rata-rata keseluruhan).
+     */
+    public static function ringkasanDinamis(): array
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('survei_pertanyaan')) {
+            return ['adaPertanyaan' => false, 'rataKeseluruhan' => null, 'pertanyaan' => []];
+        }
+
+        $daftarPertanyaan = SurveiPertanyaan::query()
+            ->with('respon')
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        if ($daftarPertanyaan->isEmpty()) {
+            return ['adaPertanyaan' => false, 'rataKeseluruhan' => null, 'pertanyaan' => []];
+        }
+
+        $semuaSkala = SurveiRespon::query()
+            ->whereNotNull('nilai_skala')
+            ->pluck('nilai_skala');
+
+        $hasil = [];
+        foreach ($daftarPertanyaan as $p) {
+            $item = [
+                'id' => $p->id,
+                'pertanyaan' => $p->pertanyaan,
+                'tipe' => $p->tipe,
+                'aktif' => $p->aktif,
+                'jumlahRespon' => $p->respon->count(),
+            ];
+
+            if ($p->tipe === 'skala') {
+                $nilai = $p->respon->pluck('nilai_skala')->filter();
+                $distribusi = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+                foreach ($nilai as $n) {
+                    if (isset($distribusi[$n])) {
+                        $distribusi[$n]++;
+                    }
+                }
+                $item['rata'] = $nilai->count() > 0 ? round($nilai->avg(), 2) : null;
+                $item['distribusi'] = $distribusi;
+            } elseif ($p->tipe === 'pilihan_ganda') {
+                $total = $p->respon->count();
+                $opsiHasil = [];
+                foreach ($p->opsi ?? [] as $opsi) {
+                    $jml = $p->respon->where('pilihan', $opsi)->count();
+                    $opsiHasil[] = [
+                        'label' => $opsi,
+                        'jumlah' => $jml,
+                        'persen' => $total > 0 ? round(($jml / $total) * 100, 1) : 0,
+                    ];
+                }
+                $item['opsi'] = $opsiHasil;
+            } else {
+                $item['jawaban'] = $p->respon->pluck('jawaban_teks')
+                    ->filter(fn ($t) => filled($t))
+                    ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+                    ->values()
+                    ->all();
+            }
+
+            $hasil[] = $item;
+        }
+
+        return [
+            'adaPertanyaan' => true,
+            'rataKeseluruhan' => $semuaSkala->count() > 0 ? round($semuaSkala->avg(), 2) : null,
+            'pertanyaan' => $hasil,
         ];
     }
 }
