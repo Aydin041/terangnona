@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul', 'TERANG NONA ' . ($tahunKompetisi ?? date('Y')) . ' - Kompetisi Inovasi Disnakertrans Provinsi Jawa Tengah')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-terang-nona-emas.png') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ file_exists(public_path('css/app.css')) ? filemtime(public_path('css/app.css')) : time() }}">
     @stack('gaya')
 </head>

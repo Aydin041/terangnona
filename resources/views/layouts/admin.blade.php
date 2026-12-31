@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') - Admin TERANG NONA</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-terang-nona-emas.png') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ file_exists(public_path('css/app.css')) ? filemtime(public_path('css/app.css')) : time() }}">
 </head>
 <body class="min-h-screen flex flex-col md:flex-row bg-surface font-sans text-ink antialiased selection:bg-brand-amber selection:text-brand-navy">
